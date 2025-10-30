@@ -10,6 +10,7 @@ import Team4450.Robot25.commands.DriveCommand;
 
 
 import Team4450.Robot25.subsystems.DriveBase;
+import Team4450.Robot25.subsystems.ExampleSubsystem;
 import Team4450.Robot25.subsystems.ShuffleBoard;
 import Team4450.Robot25.subsystems.QuestNavSubsystem;
 
@@ -52,6 +53,7 @@ public class RobotContainer
 	public static ShuffleBoard			shuffleBoard;
 	public static DriveBase 			driveBase;
 	public static QuestNavSubsystem		questNavSubsystem;
+    public static ExampleSubsystem      exampleSubsystem;
 
 	// Subsystem Default Commands.
 
@@ -118,8 +120,6 @@ public class RobotContainer
  		
 		// Reset PDB & PCM sticky faults.
     
-		resetFaults();
-
 		// Create NavX object here since must done before CameraFeed is created (don't remember why).
         // Navx calibrates at power on and must complete before robot moves. Takes ~1 second for 2nd
         // generation Navx ~15 seconds for classic Navx. We assume there will be enough time between
@@ -146,8 +146,9 @@ public class RobotContainer
 		// Create subsystems prior to button mapping.
 
 		shuffleBoard = new ShuffleBoard();
-		driveBase = new DriveBase();
-		questNavSubsystem = new QuestNavSubsystem();
+		// driveBase = new DriveBase();
+        exampleSubsystem = new ExampleSubsystem();
+		// questNavSubsystem = new QuestNavSubsystem();
 
 		// Create any persistent commands.
 
@@ -185,20 +186,14 @@ public class RobotContainer
 		// Note that the controller instance is passed to the drive command for use in displaying
 		// debugging information on Shuffleboard. It is not required for the driving function.
 
-		driveBase.setDefaultCommand(new DriveCommand(driveBase,
-		 							() -> driverController.getLeftY(),
-									driverController.getLeftXDS(), 
-									driverController.getRightXDS(),
-									driverController));
+		// driveBase.setDefaultCommand(new DriveCommand(driveBase,
+		//  							() -> driverController.getLeftY(),
+		// 							driverController.getLeftXDS(), 
+		// 							driverController.getRightXDS(),
+		// 							driverController));
 		
 		// Start camera server thread using our class for USB cameras.
     
-		if (RobotBase.isReal())
-		{
-			cameraFeed = CameraFeed.getInstance(); 
-			cameraFeed.start();
-		} 
-
 		// Start a thread that will wait 30 seconds then disable the missing
 		// joystick warning. This is long enough for when the warning is valid
 		// but will stop flooding the console log when we are legitimately
@@ -226,7 +221,7 @@ public class RobotContainer
         
         // Configure autonomous routines and send to dashboard.
 		
-		setAutoChoices();
+		// setAutoChoices();
 
 		// Configure the button bindings.
 		
@@ -271,21 +266,24 @@ public class RobotContainer
         // .getPOV == 90 is right d-pad
 
 		// Toggle slow-mode
-		new Trigger(() -> driverController.getLeftBumperButton())
-			.onTrue(new InstantCommand(driveBase::enableSlowMode))
-			.onFalse(new InstantCommand(driveBase::disableSlowMode));
+		// new Trigger(() -> driverController.getLeftBumperButton())
+		// 	.onTrue(new InstantCommand(driveBase::enableSlowMode))
+		// 	.onFalse(new InstantCommand(driveBase::disableSlowMode));
+		//
+		// // Reset field orientation (direction).
+		// new Trigger(() -> driverController.getStartButton())
+		// 	.onTrue(new InstantCommand(driveBase::zeroGyro));
+		//
+		// // Toggle field-oriented driving mode.
+		// new Trigger(() -> driverController.getAButton())
+		// 	.onTrue(new InstantCommand(driveBase::toggleFieldRelative));
+		//
+		// // Holding Right D-Pad button sets swerve modules to X pattern to stop movement.
+		// new Trigger(() -> driverController.getPOV() == 90)
+		// 		.onTrue(new RunCommand(() -> driveBase.setX(), driveBase));
 
-		// Reset field orientation (direction).
-		new Trigger(() -> driverController.getStartButton())
-			.onTrue(new InstantCommand(driveBase::zeroGyro));
-
-		// Toggle field-oriented driving mode.
-		new Trigger(() -> driverController.getAButton())
-			.onTrue(new InstantCommand(driveBase::toggleFieldRelative));
-
-		// Holding Right D-Pad button sets swerve modules to X pattern to stop movement.
-		new Trigger(() -> driverController.getPOV() == 90)
-				.onTrue(new RunCommand(() -> driveBase.setX(), driveBase));
+        new Trigger(() -> driverController.getAButton())
+            .onTrue(new RunCommand(() -> exampleSubsystem.getVoltage(), exampleSubsystem));
 
 		// -------- Utility pad buttons ----------
 
